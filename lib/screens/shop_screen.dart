@@ -5,6 +5,8 @@ import 'package:pos_mobile/helpers/category_card.dart';
 import 'package:pos_mobile/helpers/product_card.dart';
 import 'package:pos_mobile/models/category.dart';
 import 'package:pos_mobile/models/product.dart';
+import 'package:pos_mobile/screens/explore_screen.dart';
+import 'package:pos_mobile/services/api_service.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -15,153 +17,13 @@ class ShopScreen extends StatefulWidget {
 
 class _ShopScreenState extends State<ShopScreen>
     with AutomaticKeepAliveClientMixin {
-  final List<Product> _meat = [
-    Product(
-      id: 1,
-      name: 'Beef',
-      description: '100g, Price',
-      image: 'assets/images/beef.png',
-      images: [
-        'assets/images/beef.png',
-        'assets/images/beef.png',
-        'assets/images/beef.png',
-      ],
-      price: 20.10,
-      nutrition: 'High protein, rich in iron, low carbs',
-      rating: 4.6,
-    ),
-    Product(
-      id: 2,
-      name: 'Chicken',
-      description: '1pcs, Price',
-      image: 'assets/images/chicken.png',
-      images: [
-        'assets/images/chicken.png',
-        'assets/images/chicken.png',
-        'assets/images/chicken.png',
-      ],
-      price: 30.32,
-      nutrition: 'Lean protein, rich in niacin and selenium',
-      rating: 4.4,
-    ),
-  ];
-  final List<Product> _bestSell = [
-    Product(
-      id: 1,
-      name: 'Red Pepper',
-      description: '100g, Price',
-      image: 'assets/images/pepper.png',
-      images: [
-        'assets/images/pepper.png',
-        'assets/images/pepper.png',
-        'assets/images/pepper.png',
-      ],
-      price: 20.10,
-      nutrition: 'Rich in vitamins A and C, supports digestion',
-      rating: 4.2,
-    ),
-    Product(
-      id: 2,
-      name: 'Tomato',
-      description: '1pcs, Price',
-      image: 'assets/images/tomato.png',
-      images: [
-        'assets/images/tomato.png',
-        'assets/images/tomato.png',
-        'assets/images/tomato.png',
-      ],
-      price: 30.32,
-      nutrition: 'Good source of lycopene, vitamin C, and potassium',
-      rating: 4.7,
-    ),
-    Product(
-      id: 3,
-      name: 'Green Apple',
-      description: '2Kg, Price',
-      image: 'assets/images/greenapple.png',
-      images: [
-        'assets/images/greenapple.png',
-        'assets/images/greenapple.png',
-        'assets/images/greenapple.png',
-      ],
-      price: 3.532,
-      nutrition: 'Fiber-rich, supports digestion and hydration',
-      rating: 4.5,
-    ),
-    Product(
-      id: 4,
-      name: 'Organic Banana',
-      description: '7pcs',
-      image: 'assets/images/banana.jpg',
-      images: [
-        'assets/images/banana.jpg',
-        'assets/images/banana.jpg',
-        'assets/images/banana.jpg',
-      ],
-      price: 5.1234,
-      nutrition: 'Packed with potassium and energy-boosting carbohydrates',
-      rating: 4.8,
-    ),
-  ];
+  List<Product> _meat = [];
 
-  final List<Product> _exclusiveOffers = [
-    Product(
-      id: 1,
-      name: 'Organic Banana',
-      description: '7pcs',
-      image: 'assets/images/banana.jpg',
-      images: [
-        'assets/images/banana.jpg',
-        'assets/images/banana.jpg',
-        'assets/images/banana.jpg',
-      ],
-      price: 5.1234,
-      nutrition: 'High in potassium and vitamins, great for smoothies',
-      rating: 4.9,
-    ),
-    Product(
-      id: 2,
-      name: 'Organic Apple',
-      description: '1Kg, Price',
-      image: 'assets/images/apple.jpg',
-      images: [
-        'assets/images/apple.jpg',
-        'assets/images/apple.jpg',
-        'assets/images/apple.jpg',
-      ],
-      price: 7.235,
-      nutrition: 'Crunchy apples rich in fiber, vitamin C, and antioxidants',
-      rating: 4.7,
-    ),
-    Product(
-      id: 3,
-      name: 'Organic Orange',
-      description: '2Kg, Price',
-      image: 'assets/images/orange.jpg',
-      images: [
-        'assets/images/orange.jpg',
-        'assets/images/orange.jpg',
-        'assets/images/orange.jpg',
-      ],
-      price: 2.35,
-      nutrition: 'Vitamin C powerhouse with immune-supporting flavonoids',
-      rating: 4.5,
-    ),
-    Product(
-      id: 5,
-      name: 'Green Apple',
-      description: '2Kg, Price',
-      image: 'assets/images/greenapple.png',
-      images: [
-        'assets/images/greenapple.png',
-        'assets/images/greenapple.png',
-        'assets/images/greenapple.png',
-      ],
-      price: 3.532,
-      nutrition: 'Fresh green apples with fiber for digestive health',
-      rating: 4.6,
-    ),
-  ];
+  List<Category> _groceries = [];
+
+  List<Product> _bestSell = [];
+
+  List<Product> _exclusiveOffers = [];
 
   final List<String> _slider = [
     'assets/images/B1.png',
@@ -170,27 +32,91 @@ class _ShopScreenState extends State<ShopScreen>
     'assets/images/B4.png',
   ];
 
-  final List<Category> _groceries = [
-    Category(title: "Pulses", image: "assets/images/pulses.png"),
-    Category(title: "Rices", image: "assets/images/rice.png"),
-    Category(title: "Spices", image: "assets/images/spices.png"),
-    Category(title: "Vegetables", image: "assets/images/vegetables.png"),
-  ];
-
   final List<Color> _categoryCardColors = const [
     Color(0xffF7F0E7),
     Color(0xffE8F5E9),
   ];
 
   int currentSlideIndex = 0;
-
-  int _currentIndex = 0;
+  bool _isLoading = true;
+  String? _loadError;
 
   @override
   void initState() {
-    print('hello');
     super.initState();
+    fetchData();
   }
+
+  Future<void> fetchData() async {
+    try {
+      final categories = await ApiService.getCategories();
+
+      final homeProducts = await ApiService.getHomeProducts();
+
+      // Get normal product list
+      final productData = await ApiService.getProducts();
+
+      if (!mounted) return;
+
+       // Find Meat category by NAME
+    final meatCategory = categories.cast<Category?>().firstWhere(
+      (category) =>
+          category != null &&
+          category.title == 'Fresh Meat, Seafood & Poultry',
+      orElse: () => null,
+    );
+
+    // Get Meat category ID
+    final meatCategoryId = meatCategory?.id;
+
+    // debugPrint('Meat Category ID: $meatCategoryId');
+
+    // Debug products
+    for (final product in productData.products) {
+      // debugPrint(
+      //   'Product: ${product.name}, Category ID: ${product.categoryId}',
+      // );
+    }
+
+    setState(() {
+      // All active categories
+      _groceries = categories
+          .where((category) => category.isActive)
+          .toList();
+
+      // Best selling
+      _bestSell = homeProducts.bestSellings
+          .where((product) => product.isActive)
+          .toList();
+
+      // Exclusive offers
+      _exclusiveOffers = homeProducts.exclusiveOffers
+          .where((product) => product.isActive)
+          .toList();
+
+      // Fresh Meat
+      _meat = productData.products
+    .where(
+      (product) =>
+          product.isActive &&
+          product.category?.title == 'Fresh Meat, Seafood & Poultry',
+    )
+    .toList();
+
+      _isLoading = false;
+      _loadError = null;
+    });
+  } catch (error) {
+    debugPrint('FETCH ERROR: $error');
+
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+      _loadError = 'Unable to load shop data';
+    });
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -233,260 +159,343 @@ class _ShopScreenState extends State<ShopScreen>
           ),
         ),
       ),
-      
-      body: ListView(
-        scrollDirection: Axis.vertical,
-        children: [
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: CupertinoSearchTextField(
-                  backgroundColor: Color(0xFFF2F3F2),
-                  padding: EdgeInsets.all(16),
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_loadError!),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: fetchData,
+                    child: const Text('Try again'),
                   ),
-                  prefixIcon: Icon(
-                    CupertinoIcons.search,
-                    color: Colors.black,
-                    size: 24,
-                  ),
-                  prefixInsets: EdgeInsets.only(left: 16),
-                  placeholder: 'Search your product',
-                ),
+                ],
               ),
-            ],
-          ),
+            )
+          : ListView(
+              scrollDirection: Axis.vertical,
+              children: [
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: CupertinoSearchTextField(
+                        // controller: _searchController,
+                        backgroundColor: const Color.fromRGBO(242, 243, 242, 1),
+                        padding: const EdgeInsets.all(16),
+                        prefixInsets: const EdgeInsets.only(left: 16),
+                        prefixIcon: const Icon(
+                          CupertinoIcons.search,
+                          size: 22,
+                          color: Colors.black,
+                        ),
+                        placeholder: 'Search product',
+                        placeholderStyle: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 16,
+                        ),
+                        // Text when typing
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 16,
+                        ),
+                        cursorColor: Colors.black,
+                        itemColor: Colors.black54,
 
-          //carousel slider
-          Stack(
-            alignment: Alignment.bottomCenter,
-
-            children: [
-              CarouselSlider(
-                items: [
-                  for (String item in _slider)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.asset(
-                        item,
-                        width: 360,
-                        height: 140,
-                        fit: BoxFit.cover,
+                        onChanged: (_) => setState(() {}),
                       ),
                     ),
-                ],
-                options: CarouselOptions(
-                  height: 120,
-                  autoPlay: true,
-                  autoPlayInterval: Duration(seconds: 3),
-                  viewportFraction: 1,
-                  onPageChanged: (index, reason) {
-                    currentSlideIndex = index;
-                    setState(() {});
-                  },
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (int index = 0; index < _slider.length; index++)
-                      AnimatedContainer(
-                        duration: Duration(milliseconds: 500),
-                        width: currentSlideIndex == index ? 16 : 6,
-                        height: 6,
-                        margin: EdgeInsets.only(
-                          right: index == _slider.length - 1 ? 0 : 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: currentSlideIndex == index
-                              ? Colors.green
-                              : Colors.grey.shade400,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
                   ],
                 ),
-              ),
-            ],
-          ),
 
-          SizedBox(height: 20),
-          //exclusive offer
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  'Exclusive Offers',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(
-                    // padding: EdgeInsets.zero,
-                    // minimumSize: Size.zero,
-                    // tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    'See All',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.green,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+                //carousel slider
+                Stack(
+                  alignment: Alignment.bottomCenter,
 
-          SizedBox(
-            height: 305,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.all(20),
-              children: [
-                for (int index = 0; index < _exclusiveOffers.length; index++)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      right: index == _exclusiveOffers.length - 1 ? 0 : 16,
+                  children: [
+                    CarouselSlider(
+                      items: [
+                        for (String item in _slider)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Image.asset(
+                              item,
+                              width: 360,
+                              height: 140,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                      ],
+                      options: CarouselOptions(
+                        height: 120,
+                        autoPlay: true,
+                        autoPlayInterval: Duration(seconds: 3),
+                        viewportFraction: 1,
+                        onPageChanged: (index, reason) {
+                          currentSlideIndex = index;
+                          setState(() {});
+                        },
+                      ),
                     ),
-                    child: ProductCard(product: _exclusiveOffers[index]),
-                  ),
-              ],
-            ),
-          ),
 
-          //best selling
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  'Best Selling',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(
-                    // padding: EdgeInsets.zero,
-                    // minimumSize: Size.zero,
-                    // tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    'See All',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.green,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (int index = 0; index < _slider.length; index++)
+                            AnimatedContainer(
+                              duration: Duration(milliseconds: 500),
+                              width: currentSlideIndex == index ? 16 : 6,
+                              height: 6,
+                              margin: EdgeInsets.only(
+                                right: index == _slider.length - 1 ? 0 : 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: currentSlideIndex == index
+                                    ? Colors.green
+                                    : Colors.grey.shade400,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
 
-          SizedBox(
-            height: 305,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.all(20),
-              children: [
-                for (int index = 0; index < _bestSell.length; index++)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      right: index == _bestSell.length - 1 ? 0 : 16,
-                    ),
-                    child: ProductCard(product: _bestSell[index]),
-                  ),
-              ],
-            ),
-          ),
-
-          //Groceries
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  'Groceries',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(),
-                  child: Text(
-                    'See All',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.green,
-                    ),
+                SizedBox(height: 20),
+                //exclusive offer
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        'Exclusive Offers',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        style: TextButton.styleFrom(
+                          // padding: EdgeInsets.zero,
+                          // minimumSize: Size.zero,
+                          // tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          'See All',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
 
-          SizedBox(
-            height: 140,
-            width: 220,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(20),
-              children: [
-                for (int index = 0; index < _groceries.length; index++)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      right: index == _groceries.length - 1 ? 0 : 16,
-                    ),
-                    child: CategoryCard(
-                      category: _groceries[index],
-                      backgroundColor:
-                          _categoryCardColors[index %
-                              _categoryCardColors.length],
-                    ),
+                SizedBox(
+                  height: 320,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.all(20),
+                    children: [
+                      for (
+                        int index = 0;
+                        index < _exclusiveOffers.length;
+                        index++
+                      )
+                        Padding(
+                          padding: EdgeInsets.only(
+                            right: index == _exclusiveOffers.length - 1
+                                ? 0
+                                : 16,
+                          ),
+                          child: ProductCard(product: _exclusiveOffers[index]),
+                        ),
+                    ],
                   ),
-              ],
-            ),
-          ),
+                ),
 
-          //groseries card
-          SizedBox(
-            height: 305,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.all(20),
-              children: [
-                for (int index = 0; index < _meat.length; index++)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      right: index == _meat.length - 1 ? 0 : 16,
-                    ),
-                    child: ProductCard(product: _meat[index]),
+                //best selling
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        'Best Selling',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        style: TextButton.styleFrom(
+                          // padding: EdgeInsets.zero,
+                          // minimumSize: Size.zero,
+                          // tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          'See All',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+
+                SizedBox(
+                  height: 320,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.all(20),
+                    children: [
+                      for (int index = 0; index < _bestSell.length; index++)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            right: index == _bestSell.length - 1 ? 0 : 16,
+                          ),
+                          child: ProductCard(product: _bestSell[index]),
+                        ),
+                    ],
+                  ),
+                ),
+
+                //Groceries
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        'Groceries',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        style: TextButton.styleFrom(),
+                        child: Text(
+                          'See All',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(
+                  height: 140,
+                  width: 220,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      for (int index = 0; index < _groceries.length; index++)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            right: index == _groceries.length - 1 ? 0 : 16,
+                          ),
+                          child: CategoryCard(
+                            category: _groceries[index],
+                            backgroundColor:
+                                _categoryCardColors[index %
+                                    _categoryCardColors.length],
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => CategoryProductsScreen(
+                                    category: _groceries[index],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+                //meat
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        'Fresh Meat',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        style: TextButton.styleFrom(),
+                        child: Text(
+                          'See All',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 320,
+                  child: _meat.isEmpty
+                      ? const Center(
+                          child: Text('No products available in this category'),
+                        )
+                      : ListView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.all(20),
+                          children: [
+                            for (int index = 0; index < _meat.length; index++)
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  right: index == _meat.length - 1 ? 0 : 16,
+                                ),
+                                child: ProductCard(product: _meat[index]),
+                              ),
+                          ],
+                        ),
+                ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 

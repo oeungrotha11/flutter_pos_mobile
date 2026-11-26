@@ -15,6 +15,8 @@ class _CartScreenState extends State<CartScreen> {
     super.initState();
 
     Future.delayed(const Duration(milliseconds: 1000), () {
+      if (!mounted) return;
+
       setState(() {
         showContent = true;
       });
@@ -24,17 +26,13 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Fade and slide Animation"),
-      ),
+      appBar: AppBar(title: const Text("Fade and slide Animation")),
 
       body: Column(
         children: [
-
           // =========================
           // FADE ANIMATION
           // =========================
-
           AnimatedOpacity(
             opacity: showContent ? 1 : 0,
             duration: const Duration(milliseconds: 1000),
@@ -52,10 +50,7 @@ class _CartScreenState extends State<CartScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Center(
-                    child: Text(
-                      "👟",
-                      style: TextStyle(fontSize: 100),
-                    ),
+                    child: Text("👟", style: TextStyle(fontSize: 100)),
                   ),
                 ),
 
@@ -63,20 +58,12 @@ class _CartScreenState extends State<CartScreen> {
 
                 const Text(
                   "Nike Shoes",
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 10),
 
-                const Text(
-                  "\$59.99",
-                  style: TextStyle(
-                    fontSize: 22,
-                  ),
-                ),
+                const Text("\$59.99", style: TextStyle(fontSize: 22)),
               ],
             ),
           ),
@@ -86,11 +73,8 @@ class _CartScreenState extends State<CartScreen> {
           // =========================
           // SLIDE ANIMATION
           // =========================
-
           AnimatedSlide(
-            offset: showContent
-                ? Offset.zero
-                : const Offset(0, 1),
+            offset: showContent ? Offset.zero : const Offset(0, 1),
 
             duration: const Duration(milliseconds: 600),
 
@@ -106,9 +90,7 @@ class _CartScreenState extends State<CartScreen> {
 
                   child: const Text(
                     "ADD TO CART",
-                    style: TextStyle(
-                      fontSize: 18,
-                    ),
+                    style: TextStyle(fontSize: 18),
                   ),
                 ),
               ),

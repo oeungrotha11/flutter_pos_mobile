@@ -52,7 +52,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<HomeProvider>().onTap(widget.initialIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = context.read<HomeProvider>();
+      if (provider.currentIndex != widget.initialIndex) {
+        provider.onTap(widget.initialIndex);
+      }
+    });
   }
 
   @override
@@ -64,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       backgroundColor: Colors.white,
       bottomNavigationBar: Consumer<HomeProvider>(
-        builder: (_, provider, __) => Theme(
+        builder: (_, provider, _) => Theme(
           data: Theme.of(context).copyWith(
             splashColor: Colors.transparent,
             highlightColor: Colors.transparent,
@@ -74,10 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
             currentIndex: provider.currentIndex,
             onTap: (index) {
               provider.onTap(index);
-              Navigator.pushReplacementNamed(
-                context,
-                AppRoute.homeTabs[index],
-              );
             },
 
             backgroundColor: Colors.white,

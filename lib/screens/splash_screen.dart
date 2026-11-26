@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pos_mobile/routes/app_route.dart';
-import 'package:pos_mobile/screens/home_screen.dart';
-import 'package:pos_mobile/screens/login_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreen extends StatefulWidget {

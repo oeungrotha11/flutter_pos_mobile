@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pos_mobile/provider/app_provider.dart';
 import 'package:pos_mobile/routes/app_route.dart';
 import 'package:pos_mobile/screens/login_screen.dart';
+import 'package:pos_mobile/screens/register_screen.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:pos_mobile/screens/home_screen.dart';
 import 'package:pos_mobile/models/product.dart';
@@ -16,6 +17,8 @@ void main() {
         return MultiProvider(providers: providers, child: MyApp());
       },
     ),
+
+    // MultiProvider(providers: providers, child: MyApp()),
   );
 }
 
@@ -32,6 +35,7 @@ class MyApp extends StatelessWidget {
         AppRoute.root: (context) => const SplashScreen(),
         AppRoute.home: (context) => const HomeScreen(),
         AppRoute.login: (context) => const LoginScreen(),
+        AppRoute.register: (context) => const RegisterScreen(),
         AppRoute.shop: (context) => const HomeScreen(initialIndex: 0),
         AppRoute.explore: (context) => const HomeScreen(initialIndex: 1),
         AppRoute.cart: (context) => const HomeScreen(initialIndex: 2),
